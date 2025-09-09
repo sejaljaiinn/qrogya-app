@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qrogya Healthcare App</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel for JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <img scr=""C:\webdev projects\logo.png"">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fade-in 0.8s ease-out forwards;
+        }
+        
+        @keyframes fade-out {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(20px); }
+        }
+        .fade-out {
+            animation: fade-out 0.5s ease-in forwards;
+        }
+
+        /* Qrogya Logo CSS from user's provided code */
+        :root{
+            --teal-900: #0f6360;
+            --teal-700: #0f8a86;
+            --green-cross: #25c16f;
+            --bg: #ffffff;
+            --shadow: rgba(15,99,96,0.12);
+        }
+
+        .wordmark{
+            font-weight:700;
+            font-size:48px;
+            color:var(--teal-900);
+            letter-spacing: -0.02em;
+            margin:0;
+            line-height:1;
+            user-select:none;
+        }
+
+        /* Small app-icon alternative */
+        .app-icon {
+            width:88px;
+            height:88px;
+            display:inline-grid;
+            place-items:center;
+            border-radius:20px;
+            background: linear-gradient(180deg, rgba(15,138,134,0.08), rgba(15,138,134,0.02));
+            box-shadow: 0 6px 18px var(--shadow);
+            padding:12px;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width:420px){
+            .wordmark{ font-size:28px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const App = () => {
+            const [view, setView] = useState('login');
+            const [user, setUser] = useState(null);
+            const [message, setMessage] = useState(null);
+            const [showAIChat, setShowAIChat] = useState(false);
+            const [aiChatMessages, setAiChatMessages] = useState([]);
+            const [aiChatInput, setAiChatInput] = useState('');
+            const [loading, setLoading] = useState(true);
+            const [fadeOut, setFadeOut] = useState(false);
+
+            // Hide the loading screen with a fade-out effect
+            useEffect(() => {
+                const fadeOutTimer = setTimeout(() => {
+                    setFadeOut(true);
+                }, 4500); // Start fade-out slightly before the end of the timer
+
+                const loadingTimer = setTimeout(() => {
+                    setLoading(false);
+                }, 5000);
+                
+                return () => {
+                    clearTimeout(fadeOutTimer);
+                    clearTimeout(loadingTimer);
+                };
+            }, []);
+
+            const patientReports = [
+                { date: '25th Mar', name: 'Dular Chan', reportType: 'Blood Test', team: 'Dragior', action: 'Download' },
+                { date: '23th Mar', name: 'Mobjanai Cha', reportType: 'X-Ray', team: 'Brascilin', action: 'Share' },
+                { date: '29th Mar', reportType: 'Prescription', team: 'Dr. Emily Smith', action: 'Download' },
+                { date: '12th Apr', reportType: 'MRI', team: 'Dr. Alex Chen', action: 'Download' },
+                { date: '15th Apr', reportType: 'Ultrasound', team: 'Dr. Sharma', action: 'Share' },
+            ];
+
+            const showMessage = (text) => {
+                setMessage(text);
+            };
+
+            const hideMessage = () => {
+                setMessage(null);
+            };
+
+            const handleAIChatSubmit = () => {
+                if (aiChatInput.trim() === '') return;
+                
+                const newMessages = [...aiChatMessages, { type: 'user', text: aiChatInput }];
+                setAiChatMessages(newMessages);
+                setAiChatInput('');
+                
+                setTimeout(() => {
+                    setAiChatMessages(prevMessages => [
+                        ...prevMessages,
+                        { type: 'ai', text: 'I understand. Please consult with a doctor for a proper diagnosis.' }
+                    ]);
+                }, 1000);
+            };
+
+            const renderContent = () => {
+                switch (view) {
+                    case 'login':
+                        return (
+                            <div className="space-y-6 fade-in">
+                                <h2 className="text-3xl font-bold text-gray-900 text-center">Patient Login</h2>
+                                <div className="bg-white p-8 rounded-2xl shadow-lg">
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label htmlFor="login-id" className="block text-sm font-medium text-gray-700">Email / Mobile / Aadhaar</label>
+                                            <input id="login-id" type="text" placeholder="Email / Mobile / Aadhaar" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring focus:ring-sky-200 focus:ring-opacity-50 transition duration-150 ease-in-out px-4 py-2" />
+                                        </div>
+                                        <div>
+                                            <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
+                                            <input id="password" type="password" placeholder="Password" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-sky-500 focus:ring focus:ring-sky-200 focus:ring-opacity-50 transition duration-150 ease-in-out px-4 py-2" />
+                                            <a href="#" className="text-xs text-sky-600 hover:underline mt-1 block text-right">Forgot Password?</a>
+                                        </div>
+                                        <button
+                                            onClick={() => {
+                                                setUser('patient');
+                                                setView('patientDashboard');
+                                            }}
+                                            className="w-full flex items-center justify-center p-3 bg-sky-600 text-white rounded-xl shadow-md transition-all duration-200 hover:scale-105"
+                                        >
+                                            <span className="text-lg font-semibold">Login as Patient</span>
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                setUser('doctor');
+                                                setView('doctorDashboard');
+                                            }}
+                                            className="w-full flex items-center justify-center p-3 bg-sky-600 text-white rounded-xl shadow-md transition-all duration-200 hover:scale-105"
+                                        >
+                                            <span className="text-lg font-semibold">Login as Doctor</span>
+                                        </button>
+                                        <p className="mt-4 text-center text-gray-500 text-sm">
+                                            Don't have an account? <a href="#" className="text-sky-600 hover:underline">Sign Up</a>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'patientDashboard':
+                        return (
+                            <div className="space-y-6 fade-in">
+                                <h2 className="text-3xl font-bold text-gray-900 text-center">Welcome, Patient Name</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="md:col-span-1 p-6 rounded-2xl shadow-md bg-gradient-to-br from-sky-500 to-blue-700 text-white flex flex-col justify-between transition-all duration-200 hover:scale-105">
+                                        <h3 className="text-xl font-semibold mb-4">Sehat Card</h3>
+                                        <div className="flex justify-center mb-4">
+                                            <svg viewBox="0 0 40 40" className="w-32 h-32 bg-white rounded-xl p-2">
+                                                <rect x="0" y="0" width="40" height="40" fill="#fff" />
+                                                <rect x="2" y="2" width="10" height="10" fill="#000" />
+                                                <rect x="28" y="2" width="10" height="10" fill="#000" />
+                                                <rect x="2" y="28" width="10" height="10" fill="#000" />
+                                                <path d="M15 15h2v2h-2zm4 0h2v2h-2zm-8 4h2v2h-2zm8 0h2v2h-2zm-4 4h2v2h-2zm-8 4h2v2h-2zm8 0h2v2h-2zm4 0h2v2h-2z" fill="#000" />
+                                            </svg>
+                                        </div>
+                                        <div className="text-center">
+                                            <p className="font-semibold">Prash Achor</p>
+                                            <p className="text-xs text-blue-200">18:48:43 192-154760</p>
+                                        </div>
+                                    </div>
+                                    <div className="md:col-span-1 bg-white p-6 rounded-2xl shadow-md flex flex-col justify-between">
+                                        <h3 className="text-xl font-semibold text-gray-700 mb-4">Medical Records</h3>
+                                        <div className="flex flex-col items-center justify-center h-full">
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-sky-400 mb-4" viewBox="0 0 20 20" fill="currentColor">
+                                                <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v2a2 2 0 012 2v3a2 2 0 01-2 2h-7a2 2 0 01-2-2v-3a2 2 0 012-2zM4 5h7v2H4V5zM4 9h7v3H4V9z" />
+                                            </svg>
+                                            <button
+                                                onClick={() => setView('medicalReports')}
+                                                className="py-2 px-6 bg-blue-50 text-blue-600 font-semibold rounded-full hover:bg-blue-100 transition-colors"
+                                            >
+                                                View Records
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="md:col-span-1 bg-white p-6 rounded-2xl shadow-md flex flex-col justify-between">
+                                        <h3 className="text-xl font-semibold text-gray-700 mb-4">Appointments</h3>
+                                        <div className="space-y-2">
+                                            <div className="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                                                <p className="text-sm font-medium">Dr. Emily Smith</p>
+                                                <p className="text-xs text-gray-500 mt-1">Tomorrow, 10:00 AM</p>
+                                            </div>
+                                            <div className="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                                                <p className="text-sm font-medium">Dr. Alex Chen</p>
+                                                <p className="text-xs text-gray-500 mt-1">Sept 15, 2:30 PM</p>
+                                            </div>
+                                        </div>
+                                        <button className="mt-4 w-full py-2 bg-sky-600 text-white rounded-full font-semibold">Chat Appointment</button>
+                                    </div>
+                                </div>
+                                <div className="bg-white p-6 rounded-2xl shadow-md">
+                                    <h3 className="text-xl font-semibold text-gray-700 mb-4">AI Assistance</h3>
+                                    {!showAIChat ? (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <button
+                                                onClick={() => setShowAIChat(true)}
+                                                className="py-3 px-6 bg-gray-100 text-blue-600 rounded-xl font-semibold hover:bg-gray-200 transition-colors"
+                                            >
+                                                Get Suggestions
+                                            </button>
+                                            <button className="py-3 px-6 bg-gray-100 text-blue-600 rounded-xl font-semibold hover:bg-gray-200 transition-colors">
+                                                AI Mamless
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="flex flex-col space-y-4">
+                                            <div className="h-64 overflow-y-auto bg-gray-50 p-4 rounded-xl">
+                                                {aiChatMessages.map((msg, index) => (
+                                                    <div key={index} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                                        <div className={`p-2 my-1 rounded-lg max-w-xs ${msg.type === 'user' ? 'bg-sky-600 text-white' : 'bg-gray-200 text-gray-800'}`}>
+                                                            {msg.text}
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="flex items-center">
+                                                <input
+                                                    type="text"
+                                                    value={aiChatInput}
+                                                    onChange={(e) => setAiChatInput(e.target.value)}
+                                                    onKeyPress={(e) => e.key === 'Enter' && handleAIChatSubmit()}
+                                                    placeholder="Type your health query..."
+                                                    className="flex-1 rounded-full px-4 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                                                />
+                                                <button
+                                                    onClick={handleAIChatSubmit}
+                                                    className="ml-2 p-2 bg-sky-600 text-white rounded-full hover:bg-sky-700 transition-colors"
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                                <button onClick={() => { setView('login'); setUser(null); }} className="w-full py-3 text-gray-500 font-medium text-center">
+                                    Back to Login
+                                </button>
+                            </div>
+                        );
+
+                    case 'medicalReports':
+                        return (
+                            <div className="space-y-6 fade-in">
+                                <div className="flex items-center justify-between">
+                                    <h2 className="text-3xl font-bold text-gray-900">Medical Reports</h2>
+                                    <button onClick={() => setView('patientDashboard')} className="py-2 px-4 text-sky-600 font-medium rounded-full hover:bg-sky-50 transition-colors">
+                                        Back to Dashboard
+                                    </button>
+                                </div>
+                                <div className="bg-white p-6 rounded-2xl shadow-md">
+                                    <div className="flex items-center space-x-2 mb-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        <input type="text" placeholder="Search" className="flex-1 rounded-full px-4 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sky-200" />
+                                    </div>
+                                    <div className="flex flex-wrap gap-2 mb-6">
+                                        {['Blood Test', 'X-Ray', 'Prescription', 'MRI', 'Releace'].map((type) => (
+                                            <button key={type} className="px-4 py-2 text-sm rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
+                                                {type}
+                                            </button>
+                                        ))}
+                                        <button className="px-4 py-2 text-sm rounded-full bg-sky-600 text-white hover:bg-sky-700 transition-colors">
+                                            All Reports
+                                        </button>
+                                    </div>
+                                    <div className="overflow-x-auto">
+                                        <table className="min-w-full">
+                                            <thead>
+                                                <tr className="bg-gray-50 text-left text-xs font-semibold uppercase text-gray-500">
+                                                    <th className="py-3 px-4 rounded-tl-lg">Date</th>
+                                                    <th className="py-3 px-4">Doctor Report</th>
+                                                    <th className="py-3 px-4">Subject</th>
+                                                    <th className="py-3 px-4">Type</th>
+                                                    <th className="py-3 px-4">Action</th>
+                                                    <th className="py-3 px-4 rounded-tr-lg"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {patientReports.map((report, index) => (
+                                                    <tr key={index} className="border-b border-gray-200 last:border-0">
+                                                        <td className="py-4 px-4 text-sm text-gray-800 font-medium">{report.date}</td>
+                                                        <td className="py-4 px-4 text-sm text-gray-800">{report.name}</td>
+                                                        <td className="py-4 px-4 text-sm text-gray-800">{report.team}</td>
+                                                        <td className="py-4 px-4 text-sm text-gray-800">{report.reportType}</td>
+                                                        <td className="py-4 px-4 text-sm">
+                                                            <button className="text-sky-600 hover:underline">{report.action}</button>
+                                                        </td>
+                                                        <td className="py-4 px-4 text-sm">
+                                                            <button className="text-sky-600 hover:underline">
+                                                                {report.action === 'Download' ? 'Download' : 'Share'}
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+
+                    case 'doctorDashboard':
+                        return (
+                            <div className="space-y-6 fade-in">
+                                <h2 className="text-3xl font-bold text-gray-900 text-center">Welcome, Dr. Doctor Name</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="bg-white p-6 rounded-2xl shadow-md">
+                                        <h3 className="text-xl font-semibold text-gray-700 mb-4">Scan Patient Sehat Card</h3>
+                                        <div className="flex flex-col items-center justify-center space-y-4">
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-24 w-24 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <rect x="2" y="7" width="20" height="15" rx="2" ry="2" />
+                                                <polyline points="16 3 12 7 8 3" />
+                                                <line x1="12" y1="12" x2="12" y2="16" />
+                                                <line x1="8" y1="12" x2="8" y2="16" />
+                                                <line x1="16" y1="12" x2="16" y2="16" />
+                                            </svg>
+                                            <p className="text-sm text-gray-500">
+                                                Scan the unique QR code on the patient's Sehat Card to access their medical records.
+                                            </p>
+                                            <button
+                                                onClick={() => setView('scanner')}
+                                                className="py-2 px-6 bg-sky-600 text-white rounded-full font-semibold hover:bg-sky-700 transition-colors"
+                                            >
+                                                Scan
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="bg-white p-6 rounded-2xl shadow-md">
+                                        <h3 className="text-xl font-semibold text-gray-700 mb-4">Appointments</h3>
+                                        <div className="space-y-3">
+                                            <div className="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                                                <p className="text-sm font-medium">Jane Doe - Today, 9:30 AM</p>
+                                                <p className="text-xs text-gray-500">General Checkup</p>
+                                            </div>
+                                            <div className="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                                                <p className="text-sm font-medium">John Smith - Today, 10:00 AM</p>
+                                                <p className="text-xs text-gray-500">Post-op Consultation</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onClick={() => { setView('login'); setUser(null); }} className="w-full py-3 text-gray-500 font-medium text-center">
+                                    Back to Login
+                                </button>
+                            </div>
+                        );
+                    case 'scanner':
+                        return (
+                            <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-gray-900 text-white">
+                                <div className="relative w-full max-w-sm h-96 bg-gray-800 rounded-3xl overflow-hidden shadow-2xl">
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-green-400"></div>
+                                    <div className="absolute inset-4 border-4 border-dashed border-gray-500 rounded-2xl flex items-center justify-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-24 w-24 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.75V3.5m0 16.5v-1.25m8.5-8.5h-1.25M4.75 12h-1.25m4.5-4.5l-0.884-0.884M16.75 16.75l0.884 0.884M7.25 16.75l-0.884 0.884M16.75 7.25l0.884-0.884" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <p className="mt-8 text-xl text-gray-300 font-semibold">Scanning...</p>
+                                <button
+                                    onClick={() => setView('doctorDashboard')}
+                                    className="mt-6 py-3 px-8 bg-white text-sky-600 font-semibold rounded-full shadow-lg transition-all duration-200 hover:scale-105"
+                                >
+                                    Cancel Scan
+                                </button>
+                            </div>
+                        );
+                }
+            };
+
+            const QrogyaLogo = ({ size = 'w-32 h-32' }) => (
+                <svg className={`logo-svg ${size}`} viewBox="0 0 240 220" role="img" aria-label="Qrogya logo" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="g-teal" x1="0" x2="1" y1="0" y2="1">
+                            <stop offset="0" stopColor="#0f8a86" stopOpacity="1"/>
+                            <stop offset="1" stopColor="#0f6360" stopOpacity="1"/>
+                        </linearGradient>
+                        <filter id="f-soft" x="-25%" y="-25%" width="150%" height="150%">
+                            <feDropShadow dx="0" dy="6" stdDeviation="10" floodColor="#0f6360" floodOpacity="0.12"/>
+                        </filter>
+                    </defs>
+                    <path d="
+                        M120 36
+                        C 100 8, 52 12, 52 64
+                        C 52 110, 120 152, 120 152
+                        C 120 152, 188 110, 188 64
+                        C 188 12, 140 8, 120 36
+                        Z
+                    "
+                    fill="none"
+                    stroke="url(#g-teal)"
+                    strokeWidth="14"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    filter="url(#f-soft)"
+                    />
+                    <path d="
+                        M144 132
+                        c 0 0 -20 14 -36 14
+                    "
+                    stroke="url(#g-teal)"
+                    strokeWidth="14"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                    />
+                </svg>
+            );
+
+            if (loading) {
+                return (
+                    <div className={`flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 ${fadeOut ? 'fade-out' : 'fade-in'}`}>
+                        <h1 className="text-6xl font-black text-sky-600 tracking-widest motion-safe:animate-pulse">Qrogya</h1>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="font-inter flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 bg-gradient-to-br from-blue-50 to-blue-100">
+                    <div className={`w-full max-w-sm sm:max-w-md md:max-w-xl lg:max-w-2xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden transition-all duration-300 ease-in-out ${message ? 'filter blur-sm' : ''}`}>
+                        <header className="p-6 bg-sky-600 text-white flex justify-between items-center">
+                            <div className="flex items-center space-x-2">
+                                <QrogyaLogo size="w-8 h-8" />
+                                <h1 className="text-2xl font-bold">Qrogya</h1>
+                            </div>
+                            <div id="user-info" className="flex items-center space-x-2">
+                                <span className="text-sm font-medium">{user ? user.charAt(0).toUpperCase() + user.slice(1) : 'Guest'}</span>
+                                <span className="w-8 h-8 flex items-center justify-center bg-white text-sky-600 rounded-full font-bold">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </header>
+                        <main className="p-6 relative">
+                            {renderContent()}
+                        </main>
+                    </div>
+                    <div className={`fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 z-50 transition-opacity duration-300 ${message ? '' : 'hidden'}`}>
+                        <div className="bg-white p-6 rounded-2xl shadow-xl w-full max-w-xs text-center transform scale-95 transition-transform duration-300">
+                            <p className="text-lg font-medium mb-4">{message}</p>
+                            <button
+                                onClick={hideMessage}
+                                className="w-full bg-sky-600 text-white py-2 rounded-xl font-semibold transition-all duration-200 hover:scale-105"
+                            >
+                                OK
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
+
